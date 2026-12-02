@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baby Shower</title>
+<meta property="og:title" content="Baby Shower — potluck &amp; guest list">
+<meta property="og:description" content="See who's coming, and add your dish. No login needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --ink: #272836; --muted: #80839a; --line: #e6e8f2;
+    --accent: #6f7fd1; --accent-ink: #ffffff; --gap: #bcc0d6;
+    --yes: #1f9d55; --no: #d93a3a; --wait: #1b1b1f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17181f; --card: #21232d; --ink: #eceef8; --muted: #9a9db3; --line: #343748;
+      --accent: #8d9bf0; --accent-ink: #17181f; --gap: #5d6076;
+      --yes: #3ecf7e; --no: #ff6b6b; --wait: #eceef8;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 16px/1.45 Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 24px 16px 120px; }
+  header h1 { font-family: Fraunces, Georgia, serif; font-size: 30px; line-height: 1.15; margin: 0 0 6px; }
+  .when { color: var(--muted); font-size: 15px; }
+  .when a { color: inherit; }
+  .note { margin: 10px 0 0; font-size: 15px; }
+  .progress { margin: 16px 0 4px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+  .bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
+  .banner { background: #fff4d6; color: #6b5310; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 14px 0 0; }
+  @media (prefers-color-scheme: dark) { .banner { background: #3a3218; color: #f0dc9a; } }
+
+  .tabs { display: flex; gap: 6px; background: var(--line); border-radius: 12px; padding: 4px; margin: 16px 0 0; }
+  .tabs button { flex: 1; border: 0; background: none; color: var(--muted); font: 600 15px Inter, system-ui, sans-serif;
+    padding: 10px; border-radius: 9px; cursor: pointer; }
+  .tabs button[aria-selected=true] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px #0002; }
+
+  section.course, section.guests { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 4px 14px; margin: 14px 0; }
+  .course h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 2px;
+    font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  .course h2 span { color: var(--muted); font-weight: 500; letter-spacing: 0; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .course h2 + .item, .guests .item:first-child { border-top: 0; }
+  .item .txt { flex: 1; min-width: 0; }
+  .item b { font-weight: 600; display: block; overflow-wrap: anywhere; }
+  .item small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .icon { border: 0; background: none; color: var(--muted); font-size: 17px; width: 36px; height: 36px; border-radius: 10px; cursor: pointer; }
+  .icon:active { background: var(--line); }
+  .empty { color: var(--gap); font-style: italic; padding: 8px 0 12px; font-size: 15px; }
+  .status { text-align: center; color: var(--muted); padding: 30px 0; }
+
+  /* guest list */
+  .summary { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin: 14px 0 0; }
+  .summary span b { font-weight: 600; }
+  .guest { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+    display: flex; align-items: center; gap: 12px; padding: 12px 0; border-radius: 10px; }
+  .guest:active { background: var(--line); }
+  .guest .nm { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+  .badge { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; flex: none; }
+  .st-confirmed { color: var(--yes); background: color-mix(in srgb, var(--yes) 14%, transparent); }
+  .st-not-possible { color: var(--no); background: color-mix(in srgb, var(--no) 14%, transparent); }
+  .st-not-responded { color: var(--wait); background: color-mix(in srgb, var(--wait) 10%, transparent); }
+
+  .fab { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(18px, env(safe-area-inset-bottom));
+    background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 15px 26px;
+    font: 600 16px Inter, system-ui, sans-serif; box-shadow: 0 6px 20px #0003; cursor: pointer; white-space: nowrap; }
+
+  dialog { border: 0; padding: 0; width: min(520px, 100%); max-width: 100%; margin: auto auto 0; border-radius: 20px 20px 0 0;
+    background: var(--card); color: var(--ink); }
+  @media (min-width: 560px) { dialog { margin: auto; border-radius: 20px; } }
+  dialog::backdrop { background: #0006; }
+  form, .sheet { padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+  form h3, .sheet h3 { font-family: Fraunces, Georgia, serif; margin: 0 0 14px; font-size: 22px; }
+  label { display: block; font-size: 14px; font-weight: 500; margin: 12px 0 6px; }
+  input[type=text] { width: 100%; font: inherit; font-size: 16px; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .chips label { margin: 0; font-weight: 500; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; background: var(--bg); }
+  .chips input:checked + label { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .chips input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .actions { display: flex; gap: 10px; margin-top: 20px; }
+  .actions button { flex: 1; font: 600 16px Inter, system-ui, sans-serif; padding: 13px; border-radius: 12px; border: 0; cursor: pointer; }
+  .primary { background: var(--accent); color: var(--accent-ink); }
+  .secondary { background: var(--line); color: var(--ink); }
+  .err { color: #c0392b; font-size: 14px; margin-top: 10px; min-height: 1em; }
+  .opts { display: grid; gap: 8px; }
+  .opt { display: flex; align-items: center; gap: 12px; width: 100%; font: 500 16px Inter, system-ui, sans-serif; text-align: left;
+    padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .opt.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .linkbtn { background: none; border: 0; color: var(--muted); font: 14px Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer; padding: 12px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <div class="when" id="when"></div>
+    <p class="note" id="note"></p>
+    <div class="banner" id="demo" hidden>Preview mode: entries are only saved on this device until the Google Sheet is connected.</div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-guests" aria-selected="true" data-tab="guests">Guest list</button>
+    <button role="tab" id="tab-food" aria-selected="false" data-tab="food">Potluck</button>
+  </div>
+
+  <div id="paneGuests">
+    <div class="summary" id="summary"></div>
+    <main id="guestList"><div class="status">Loading the guest list…</div></main>
+  </div>
+  <div id="paneFood" hidden>
+    <div class="progress"><div class="bar"><i id="barFill" style="width:0"></i></div><span id="count"></span></div>
+    <main id="list"><div class="status">Loading what's on the table…</div></main>
+  </div>
+</div>
+
+<button class="fab" id="addBtn">+ Add your dish</button>
+
+<!-- dish form -->
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h3 id="formTitle">Add your dish</h3>
+    <label for="dish">What are you bringing?</label>
+    <input type="text" id="dish" maxlength="80" placeholder="e.g. Paneer tikka" autocomplete="off" required>
+
+    <label>Which course?</label>
+    <div class="chips" id="courseChips"></div>
+
+    <label for="couple">Your names</label>
+    <input type="text" id="couple" maxlength="60" placeholder="e.g. Riya &amp; Sam" autocomplete="off" required>
+
+    <div class="err" id="err"></div>
+    <div class="actions">
+      <button type="button" class="secondary" id="cancel">Cancel</button>
+      <button type="submit" class="primary" id="save">Add to the table</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- guest status sheet -->
+<dialog id="gdlg">
+  <div class="sheet">
+    <h3 id="gName"></h3>
+    <div class="opts" id="gOpts"></div>
+    <div class="err" id="gErr"></div>
+    <div class="actions"><button type="button" class="secondary" id="gClose">Close</button></div>
+    <button type="button" class="linkbtn" id="gRemove">Remove from the list</button>
+  </div>
+</dialog>
+
+<!-- add guest -->
+<dialog id="adlg">
+  <form id="aform" method="dialog">
+    <h3>Add a guest</h3>
+    <label for="gname">Name</label>
+    <input type="text" id="gname" maxlength="60" placeholder="e.g. Riya &amp; Sam" autocomplete="off" required>
+    <div class="err" id="aErr"></div>
+    <div class="actions">
+      <button type="button" class="secondary" id="aCancel">Cancel</button>
+      <button type="submit" class="primary" id="aSave">Add</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ======= EDIT THESE ======= */
+const CONFIG = {
+  title: "Janhavi's baby shower",               // e.g. "Baby Shower for Riya & Sam"
+  when: "December 11th · 6pm onwards",                // e.g. "Saturday, Jan 17 · 4:00 pm"
+  where: "Megha's place",                          // left empty on purpose: address goes in WhatsApp, not on the page
+  mapLink: "",
+  note: "Tap your name to let us know if you can make it.",
+  couples: 0,                         // total couples invited for the potluck counter (0 = use the number of guests)
+};
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKp0F0M5fKPfSc5Gx3k7-OBQ5pRjrSWkWYjbo7u6wrV0O7pEjvFw1EH3mO48iEaAan/exec";                // paste the new Apps Script /exec URL here
+/* ========================== */
+
+const COURSES = ["Starters", "Mains", "Sides", "Dessert", "Drinks"];
+const STATUS = {
+  "confirmed":     { icon: "✓", label: "Confirmed" },
+  "not possible":  { icon: "✕", label: "Not possible" },
+  "not responded": { icon: "↻", label: "Not responded" },
+};
+const $ = id => document.getElementById(id);
+let dishes = [], guests = [];
+let editingId = null, activeGuest = null, tab = "guests";
+
+// Header
+document.title = CONFIG.title;
+$("title").textContent = "👶 " + CONFIG.title;
+const whenEl = $("when");
+whenEl.textContent = CONFIG.when + (CONFIG.where ? " · " : "");
+if (CONFIG.where) {
+  const w = document.createElement(CONFIG.mapLink ? "a" : "span");
+  w.textContent = CONFIG.where;
+  if (CONFIG.mapLink) { w.href = CONFIG.mapLink; w.target = "_blank"; w.rel = "noopener"; }
+  whenEl.appendChild(w);
+}
+$("note").textContent = CONFIG.note;
+
+$("courseChips").innerHTML = COURSES.map((c, i) =>
+  `<input type="radio" name="course" id="c-${i}" value="${c}"><label for="c-${i}">${c}</label>`).join("");
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+
+// ---- Backend: Apps Script, or local preview when not connected ----
+const demo = !SCRIPT_URL;
+$("demo").hidden = !demo;
+
+async function api(payload) {
+  const data = demo ? demoApi(payload) : await (payload
+    ? fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+    : fetch(SCRIPT_URL + "?t=" + Date.now())).then(r => r.json());
+  if (!data.ok) throw new Error(data.error || "Something went wrong.");
+  dishes = data.dishes || []; guests = data.guests || [];
+  render();
+}
+
+function demoApi(p) {
+  let s = { dishes: [], guests: [] };
+  try { s = { ...s, ...JSON.parse(store.get("babyshower-demo") || "{}") }; } catch {}
+  const id = () => Math.random().toString(36).slice(2, 10);
+  if (p?.action === "add") s.dishes.push({ id: id(), course: p.course, dish: p.dish, couple: p.couple });
+  if (p?.action === "edit") s.dishes = s.dishes.map(d => d.id === p.id ? { ...d, ...p } : d);
+  if (p?.action === "delete") s.dishes = s.dishes.filter(d => d.id !== p.id);
+  if (p?.action === "guestAdd") s.guests.push({ id: id(), name: p.name, status: p.status || "not responded" });
+  if (p?.action === "guestStatus") s.guests = s.guests.map(g => g.id === p.id ? { ...g, status: p.status } : g);
+  if (p?.action === "guestDelete") s.guests = s.guests.filter(g => g.id !== p.id);
+  store.set("babyshower-demo", JSON.stringify(s));
+  return { ok: true, ...s };
+}
+
+// ---- Render ----
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const coupleKey = s => String(s || "").toLowerCase().replace(/\band\b/g, "&").replace(/[^a-z&]/g, "");
+const slug = s => s.replace(" ", "-");
+
+function render() {
+  // guests
+  const n = st => guests.filter(g => g.status === st).length;
+  $("summary").innerHTML = guests.length
+    ? Object.keys(STATUS).map(k => `<span><b class="${"st-" + slug(k)}" style="background:none">${STATUS[k].icon}</b> ${n(k)} ${STATUS[k].label.toLowerCase()}</span>`).join("")
+    : "";
+  $("guestList").innerHTML = guests.length
+    ? `<section class="guests">${guests.map(g => {
+        const s = STATUS[g.status] || STATUS["not responded"];
+        return `<button class="guest item" data-guest="${esc(g.id)}" aria-label="${esc(g.name)}: ${s.label}. Tap to change.">
+          <span class="nm">${esc(g.name)}</span><span class="badge st-${slug(g.status)}" title="${s.label}">${s.icon}</span></button>`;
+      }).join("")}</section>`
+    : `<div class="status">No one on the list yet. Add the first guest!</div>`;
+
+  // potluck
+  const signed = new Set(dishes.map(d => coupleKey(d.couple)).filter(Boolean)).size;
+  const total = CONFIG.couples || guests.length || signed || 1;
+  $("count").textContent = `${signed} of ${total} signed up`;
+  $("barFill").style.width = Math.min(100, signed / total * 100) + "%";
+  $("list").innerHTML = COURSES.map(course => {
+    const items = dishes.filter(d => d.course === course);
+    const rows = items.length ? items.map(d => `
+      <div class="item">
+        <div class="txt"><b>${esc(d.dish)}</b><small>${esc(d.couple)}</small></div>
+        <button class="icon" aria-label="Edit ${esc(d.dish)}" data-edit="${esc(d.id)}">✎</button>
+        <button class="icon" aria-label="Remove ${esc(d.dish)}" data-del="${esc(d.id)}">✕</button>
+      </div>`).join("") : `<div class="empty">Nothing yet</div>`;
+    return `<section class="course"><h2>${course}<span>${items.length}</span></h2>${rows}</section>`;
+  }).join("");
+}
+
+async function load() {
+  try { await api(); }
+  catch { if (!dishes.length && !guests.length) $("guestList").innerHTML = $("list").innerHTML = `<div class="status">Couldn't load the list. Pull down to refresh.</div>`; }
+}
+
+// ---- Tabs ----
+function setTab(t) {
+  tab = t;
+  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.dataset.tab === t);
+  $("paneGuests").hidden = t !== "guests";
+  $("paneFood").hidden = t !== "food";
+  $("addBtn").textContent = t === "guests" ? "+ Add a guest" : "+ Add your dish";
+}
+document.querySelector(".tabs").addEventListener("click", e => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); });
+setTab(location.hash === "#potluck" ? "food" : "guests");
+
+// ---- Dish form ----
+function openForm(d) {
+  editingId = d?.id || null;
+  $("formTitle").textContent = d ? "Edit dish" : "Add your dish";
+  $("save").textContent = d ? "Save changes" : "Add to the table";
+  $("dish").value = d?.dish || "";
+  $("couple").value = d?.couple || store.get("babyshower-couple") || "";
+  const course = d?.course || COURSES.find(c => !dishes.some(x => x.course === c)) || "Mains";
+  document.querySelector(`input[name=course][value="${course}"]`).checked = true;
+  $("err").textContent = "";
+  $("dlg").showModal();
+  if (!d) setTimeout(() => $("dish").focus(), 50);
+}
+
+$("addBtn").onclick = () => {
+  if (tab === "food") return openForm();
+  $("gname").value = ""; $("aErr").textContent = ""; $("adlg").showModal(); setTimeout(() => $("gname").focus(), 50);
+};
+$("cancel").onclick = () => $("dlg").close();
+for (const id of ["dlg", "gdlg", "adlg"]) $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).close(); });
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const payload = {
+    action: editingId ? "edit" : "add",
+    id: editingId,
+    dish: $("dish").value.trim(),
+    couple: $("couple").value.trim(),
+    course: document.querySelector("input[name=course]:checked").value,
+  };
+  if (!payload.dish || !payload.couple) { $("err").textContent = "Please fill in the dish and your names."; return; }
+  const btn = $("save"); btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    await api(payload);
+    if (!editingId) store.set("babyshower-couple", payload.couple);
+    $("dlg").close();
+  } catch (err) {
+    $("err").textContent = err.message || "Couldn't save. Check your connection and try again.";
+  } finally {
+    btn.disabled = false; btn.textContent = editingId ? "Save changes" : "Add to the table";
+  }
+});
+
+$("list").addEventListener("click", async e => {
+  const editId = e.target.dataset.edit, delId = e.target.dataset.del;
+  if (editId) openForm(dishes.find(d => d.id === editId));
+  if (delId) {
+    const d = dishes.find(x => x.id === delId);
+    if (!d || !confirm(`Remove "${d.dish}" (${d.couple})?`)) return;
+    const before = dishes;
+    dishes = dishes.filter(x => x.id !== delId); render();   // feels instant
+    try { await api({ action: "delete", id: delId }); }
+    catch { dishes = before; render(); alert("Couldn't remove it. Please try again."); }
+  }
+});
+
+// ---- Guest status sheet ----
+$("guestList").addEventListener("click", e => {
+  const b = e.target.closest("[data-guest]");
+  if (!b) return;
+  activeGuest = guests.find(g => g.id === b.dataset.guest);
+  if (!activeGuest) return;
+  $("gName").textContent = activeGuest.name;
+  $("gOpts").innerHTML = Object.keys(STATUS).map(k =>
+    `<button class="opt${activeGuest.status === k ? " on" : ""}" data-status="${k}"><span class="badge st-${slug(k)}">${STATUS[k].icon}</span>${STATUS[k].label}</button>`).join("");
+  $("gErr").textContent = "";
+  $("gdlg").showModal();
+});
+
+$("gOpts").addEventListener("click", async e => {
+  const b = e.target.closest("[data-status]");
+  if (!b || !activeGuest) return;
+  const prev = guests;
+  guests = guests.map(g => g.id === activeGuest.id ? { ...g, status: b.dataset.status } : g); render();  // instant
+  $("gdlg").close();
+  try { await api({ action: "guestStatus", id: activeGuest.id, status: b.dataset.status }); }
+  catch { guests = prev; render(); alert("Couldn't save that. Please try again."); }
+});
+
+$("gRemove").onclick = async () => {
+  if (!activeGuest || !confirm(`Remove ${activeGuest.name} from the guest list?`)) return;
+  const id = activeGuest.id, prev = guests;
+  guests = guests.filter(g => g.id !== id); render();
+  $("gdlg").close();
+  try { await api({ action: "guestDelete", id }); }
+  catch { guests = prev; render(); alert("Couldn't remove them. Please try again."); }
+};
+$("gClose").onclick = () => $("gdlg").close();
+
+// ---- Add guest ----
+$("aCancel").onclick = () => $("adlg").close();
+$("aform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("gname").value.trim();
+  if (!name) { $("aErr").textContent = "Please enter a name."; return; }
+  const btn = $("aSave"); btn.disabled = true; btn.textContent = "Adding…";
+  try { await api({ action: "guestAdd", name }); $("adlg").close(); }
+  catch (err) { $("aErr").textContent = err.message || "Couldn't add. Try again."; }
+  finally { btn.disabled = false; btn.textContent = "Add"; }
+});
+
+// Refresh when people come back to the tab, and every 30s while open
+const anyOpen = () => $("dlg").open || $("gdlg").open || $("adlg").open;
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+setInterval(() => { if (!document.hidden && !anyOpen()) load(); }, 30000);
+load();
+</script>
+</body>
+</html>
