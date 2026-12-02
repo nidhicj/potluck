@@ -224,8 +224,8 @@ $("demo").hidden = !demo;
 
 async function api(payload) {
   const data = demo ? demoApi(payload) : await (payload
-    ? fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
-    : fetch(SCRIPT_URL + "?t=" + Date.now())).then(r => r.json());
+    ? fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...payload, event: "babyshower" }) })
+    : fetch(SCRIPT_URL + "?event=babyshower&t=" + Date.now())).then(r => r.json());
   if (!data.ok) throw new Error(data.error || "Something went wrong.");
   dishes = data.dishes || []; guests = data.guests || [];
   render();
